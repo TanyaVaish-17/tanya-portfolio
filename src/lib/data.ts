@@ -28,6 +28,37 @@ export const TYPING_STRINGS = [
 
 export const PROJECTS: Project[] = [
   {
+    id: 'kisansathi',
+    title: 'KisanSathi',
+    description: 'Virtual queue management platform for mandis that lets farmers book tokens remotely, track their position live, and arrive only when their turn is close.',
+    longDescription: 'KisanSathi is a full-stack MERN virtual queue system built for farmers at mandis and procurement centers. Farmers can find a center, book a queue token, and track their live position, estimated wait, and now-serving status in Hindi or English. Mandi operators manage their assigned counter with call-next, complete, skip, and no-show controls, and issue walk-in tokens for farmers without phones. Admins get a dedicated portal to manage centers, services, counters, operators, feedback, and analytics, with real-time updates powered by Socket.IO.',
+    techStack: ['React.js', 'Vite', 'Tailwind CSS', 'React Router', 'Axios', 'Node.js', 'Express.js', 'MongoDB', 'Mongoose', 'JWT', 'bcrypt', 'Socket.IO', 'Recharts'],
+    githubUrl: 'https://github.com/TanyaVaish-17/KisanSathi',
+    liveUrl: 'https://kisan-sathi-bay.vercel.app/',
+    category: 'fullstack',
+    images: [
+      '/projects/kisansathi-1.png',
+      '/projects/kisansathi-2.png',
+      '/projects/kisansathi-3.png',
+      '/projects/kisansathi-4.png'
+    ]
+  },
+  {
+    id: 'marvo',
+    title: 'MARVO',
+    description: 'Conversational marine intelligence platform that turns weather, ocean, and advisory data into explainable go or no-go decisions for fishers and coastal authorities.',
+    longDescription: 'MARVO (Marine Agentic Reasoning and Voyage Optimizer) is a Smart India Hackathon 2026 project for ISRO that combines weather, ocean, satellite, and official advisory data through collaborative AI agents. Users ask in text or voice, in English, Hindi, or Marathi, and get a location-specific risk score, wave and wind conditions, fishing-zone suggestions, restricted-area overlays, and an explanation with its evidence. The platform has an interactive Mapbox map, a LangGraph-based planning pipeline, deterministic safety checks, and a FastAPI backend. I worked on the frontend and UI/UX as part of Team MARINES.',
+    techStack: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'Mapbox GL', 'Python', 'FastAPI', 'LangGraph', 'Open-Meteo', 'Vercel', 'Render'],
+    githubUrl: 'https://github.com/akshatog/MARVO',
+    liveUrl: 'https://marvo-red.vercel.app/',
+    category: 'ai',
+    images: [
+      '/projects/marvo-1.png',
+      '/projects/marvo-2.png',
+      '/projects/marvo-3.png'
+    ]
+  },
+  {
     id: 'lawsetu',
     title: 'LawSetu',
     description: 'AI-powered legal documentation platform for contract drafting, document analysis, legal content generation, and professional PDF export.',
@@ -205,7 +236,7 @@ export const SKILLS_DATA = {
 
 export const STATS = [
   { value: 400, label: 'DSA Problems Solved', suffix: '+' },
-  { value: 2, label: 'Projects Deployed', suffix: '+' },
+  { value: 5, label: 'Projects Deployed', suffix: '+' },
   { value: 5, label: 'Certifications', suffix: '+' },
   { value: 8.89, label: 'Current CGPA', suffix: '' },
 ]
