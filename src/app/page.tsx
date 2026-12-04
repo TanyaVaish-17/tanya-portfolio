@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { AnimatePresence } from 'framer-motion'
 import Navbar from '@/components/Navbar'
 import HeroSection from '@/components/sections/HeroSection'
 import AboutSection from '@/components/sections/AboutSection'
@@ -18,36 +19,30 @@ import BackgroundEffects from '@/components/ui/BackgroundEffects'
 
 export default function Home() {
   const [isLoaded, setIsLoaded] = useState(false)
-  const [showContent, setShowContent] = useState(false)
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsLoaded(true)
-      setTimeout(() => setShowContent(true), 300)
-    }, 2200)
+    const timer = setTimeout(() => setIsLoaded(true), 1600)
     return () => clearTimeout(timer)
   }, [])
 
   return (
     <>
-      {!isLoaded && <LoadingScreen />}
+      <AnimatePresence>{!isLoaded && <LoadingScreen />}</AnimatePresence>
       <CustomCursor />
       <ScrollProgress />
-      <div className={`transition-opacity duration-700 ${showContent ? 'opacity-100' : 'opacity-0'}`}>
-        <BackgroundEffects />
-        <Navbar />
-        <main>
-          <HeroSection />
-          <AboutSection />
-          <SkillsSection />
-          <ProjectsSection />
-          <EducationSection />
-          <AchievementsSection />
-          <ContactSection />
-        </main>
-        <Footer />
-        <BackToTop />
-      </div>
+      <BackgroundEffects />
+      <Navbar />
+      <main>
+        <HeroSection />
+        <AboutSection />
+        <SkillsSection />
+        <ProjectsSection />
+        <EducationSection />
+        <AchievementsSection />
+        <ContactSection />
+      </main>
+      <Footer />
+      <BackToTop />
     </>
   )
 }

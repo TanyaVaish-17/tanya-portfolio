@@ -8,19 +8,12 @@ export default function ScrollProgress() {
   useEffect(() => {
     const handleScroll = () => {
       const total = document.documentElement.scrollHeight - window.innerHeight
-      const current = window.scrollY
-      setProgress(total > 0 ? (current / total) * 100 : 0)
+      setProgress(total > 0 ? (window.scrollY / total) * 100 : 0)
     }
-
+    handleScroll()
     window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
-  return (
-    <div
-      className="scroll-progress"
-      style={{ width: `${progress}%` }}
-      aria-hidden="true"
-    />
-  )
+  return <div className="scroll-progress" style={{ width: `${progress}%` }} aria-hidden="true" />
 }

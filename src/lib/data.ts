@@ -36,6 +36,8 @@ export const PROJECTS: Project[] = [
     githubUrl: 'https://github.com/TanyaVaish-17/KisanSathi',
     liveUrl: 'https://kisan-sathi-bay.vercel.app/',
     category: 'fullstack',
+    tag: 'Full-Stack · MERN',
+    theme: { bg: '#0F3D1E', ink: '#EAFBD8', accent: '#2BEA33' },
     images: [
       '/projects/kisansathi-1.png',
       '/projects/kisansathi-2.png',
@@ -52,6 +54,8 @@ export const PROJECTS: Project[] = [
     githubUrl: 'https://github.com/akshatog/MARVO',
     liveUrl: 'https://marvo-red.vercel.app/',
     category: 'ai',
+    tag: 'Frontend & UI/UX · SIH 2026',
+    theme: { bg: '#0E2B4A', ink: '#FBEFE0', accent: '#FF8F5A' },
     images: [
       '/projects/marvo-1.png',
       '/projects/marvo-2.png',
@@ -67,6 +71,8 @@ export const PROJECTS: Project[] = [
     githubUrl: 'https://github.com/TanyaVaish-17/LawSetu',
     liveUrl: 'https://law-setu.vercel.app/',
     category: 'fullstack',
+    tag: 'Full-Stack · AI',
+    theme: { bg: '#3A1020', ink: '#FBE9EC', accent: '#F2B84B' },
     images: [
       '/projects/lawsetu-1.png',
       '/projects/lawsetu-2.png',
@@ -83,6 +89,8 @@ export const PROJECTS: Project[] = [
     githubUrl: 'https://github.com/TanyaVaish-17/golf-charity-platform',
     liveUrl: 'https://golf-charity-platform-rosy.vercel.app/',
     category: 'fullstack',
+    tag: 'Full-Stack · Next.js',
+    theme: { bg: '#E9D8A6', ink: '#1B2A1A', accent: '#1F7A3A' },
     images: [
       '/projects/golfgives-1.png',
       '/projects/golfgives-2.png',
@@ -99,6 +107,8 @@ export const PROJECTS: Project[] = [
     githubUrl: 'https://github.com/TanyaVaish-17/photo-booth',
     liveUrl: 'https://k-click-booth.vercel.app/',
     category: 'fullstack',
+    tag: 'Frontend · React',
+    theme: { bg: '#FFC9DD', ink: '#2A0F1C', accent: '#E6246B' },
     images: [
       '/projects/kclick-1.png',
       '/projects/kclick-2.png',

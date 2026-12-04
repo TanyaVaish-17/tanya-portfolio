@@ -1,164 +1,150 @@
 'use client'
 
-import { useState, useRef } from 'react'
-import { motion, useInView, AnimatePresence } from 'framer-motion'
-import { Github, ExternalLink, ArrowRight, Layers } from 'lucide-react'
-import { PROJECTS } from '@/lib/data'
-import type { Project } from '@/types'
-import { useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { motion } from 'framer-motion'
+import { ArrowUpRight, Github } from 'lucide-react'
+import { PROJECTS, SOCIAL_LINKS } from '@/lib/data'
 
-function ProjectCard({ project, index }: { project: Project; index: number }) {
-  const [currentImage, setCurrentImage] = useState(0)
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentImage(prev => (prev + 1) % project.images.length)
-    }, 4000)
-    return () => clearInterval(interval)
-  }, [project.images.length])
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 40 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 20, scale: 0.95 }}
-      transition={{ duration: 0.5, delay: index * 0.1 }}
-      layout
-      className="group relative glass border border-border rounded-2xl overflow-hidden transition-all duration-500 cursor-default flex flex-col hover:border-[var(--accent-cyan)]/40 hover:shadow-glow-cyan"
-      whileHover={{ y: -6 }}
-    >
-      {/* Image/Banner Area */}
-      <div className="relative h-48 overflow-hidden bg-gradient-to-br from-purple-900/50 via-[var(--bg-tertiary)] to-cyan-900/30">
-        {/* Grid Pattern */}
-        <div className="absolute inset-0 grid-bg opacity-40" />
-        <div className="relative h-64 overflow-hidden bg-black flex items-center justify-center">
-          <AnimatePresence mode="wait">
-            <motion.img
-              key={currentImage}
-              src={project.images[currentImage]}
-              alt={project.title}
-              className="absolute inset-0 w-full h-full object-contain bg-black"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.5 }}
-            />
-          </AnimatePresence>
-        </div>
-      </div>
-
-      {/* Content */}
-      <div className="p-5 flex flex-col flex-1 gap-3">
-        <div>
-          <h3 className="font-display font-bold text-xl text-[var(--text-primary)] group-hover:gradient-text transition-all duration-300 mb-1.5">
-            {project.title}
-          </h3>
-          <p className="text-[var(--text-secondary)] text-sm leading-relaxed line-clamp-2">
-            {project.description}
-          </p>
-        </div>
-
-        {/* Tech Stack */}
-        <div className="flex flex-wrap gap-1.5">
-          {project.techStack.slice(0, 5).map(tech => (
-            <span key={tech} className="tech-badge">{tech}</span>
-          ))}
-          {project.techStack.length > 5 && (
-            <span className="tech-badge text-[var(--text-muted)]">+{project.techStack.length - 5}</span>
-          )}
-        </div>
-
-        {/* Spacer */}
-        <div className="flex-1" />
-
-        {/* Divider */}
-        <div className="h-px bg-border" />
-
-        {/* CTA Buttons */}
-        <div className="flex items-center gap-2 pt-1">
-          <motion.a
-            href={project.githubUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl glass border border-border hover:border-[var(--accent-purple)]/50 text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-sm font-medium transition-all duration-200 cursor-pointer"
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-          >
-            <Github size={14} />
-            GitHub
-          </motion.a>
-          <motion.a
-            href={project.liveUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl bg-gradient-to-r from-purple-600/80 to-cyan-600/80 hover:from-purple-600 hover:to-cyan-600 text-white text-sm font-medium transition-all duration-200 cursor-pointer"
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-          >
-            <ExternalLink size={14} />
-            Live Demo
-          </motion.a>
-        </div>
-      </div>
-    </motion.div>
-  )
-}
+const pad = (n: number) => String(n).padStart(2, '0')
 
 export default function ProjectsSection() {
-  const ref = useRef(null)
-  const isInView = useInView(ref, { once: true, margin: '-100px' })
+  const [active, setActive] = useState(0)
+  const refs = useRef<(HTMLElement | null)[]>([])
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) setActive(Number((entry.target as HTMLElement).dataset.index))
+        })
+      },
+      { rootMargin: '-45% 0px -45% 0px' }
+    )
+    refs.current.forEach(el => el && observer.observe(el))
+    return () => observer.disconnect()
+  }, [])
+
+  const theme = PROJECTS[active].theme
+
+  const style = {
+    backgroundColor: theme.bg,
+    color: theme.ink,
+    transition: 'background-color 700ms ease, color 700ms ease',
+    '--bgc': theme.bg,
+    '--ink': theme.ink,
+    '--accent': theme.accent,
+    '--muted': `color-mix(in srgb, ${theme.ink} 70%, transparent)`,
+    '--rule': `color-mix(in srgb, ${theme.ink} 24%, transparent)`,
+  } as React.CSSProperties
 
   return (
-    <section id="projects" className="relative py-28 overflow-hidden">
-      {/* Background accents */}
-      <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-gradient-radial from-purple-900/20 to-transparent rounded-full blur-3xl pointer-events-none" />
+    <section id="projects" style={style}>
+      <div className="mx-auto max-w-[1500px] px-6 pb-24 pt-24 md:px-10 md:pt-32">
+        <div className="flex items-center justify-between border-b border-rule pb-3 font-mono text-[11px] uppercase tracking-[0.2em]">
+          <span>(03) Selected Work</span>
+          <span style={{ color: 'var(--muted)' }}>
+            {pad(active + 1)} / {pad(PROJECTS.length)}
+          </span>
+        </div>
 
-      <div className="relative max-w-7xl mx-auto px-6">
-        {/* Header */}
-        <motion.div
-          ref={ref}
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7 }}
-          className="text-center mb-12"
-        >
-          <div className="inline-flex items-center gap-2 glass border border-border rounded-full px-4 py-1.5 text-xs font-mono text-[var(--accent-cyan)] uppercase tracking-widest mb-4">
-            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-cyan)] animate-pulse-slow" />
-            Portfolio
-          </div>
-          <h2 className="font-display text-4xl md:text-5xl font-bold">
-          <span className="gradient-text">Selected Projects</span>
-          </h2>
-        </motion.div>
+        <h2 className="mt-14 font-display text-[clamp(3.5rem,11vw,11rem)] leading-[0.88] tracking-tight">
+          Selected <em style={{ color: 'var(--accent)' }}>work</em>
+          <sup className="ml-3 align-top font-mono text-base tracking-normal md:text-xl">({pad(PROJECTS.length)})</sup>
+        </h2>
 
-        {/* Projects Grid */}
-        <AnimatePresence mode="popLayout">
-          <motion.div layout className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {PROJECTS.map((project, i) => (
-              <ProjectCard key={project.id} project={project} index={i} />
-            ))}
-          </motion.div>
-        </AnimatePresence>
+        <div className="mt-20">
+          {PROJECTS.map((project, i) => (
+            <article
+              key={project.id}
+              ref={el => {
+                refs.current[i] = el
+              }}
+              data-index={i}
+              className="grid gap-10 border-t border-rule py-16 lg:grid-cols-12 lg:gap-16 lg:py-24"
+            >
+              <div className="lg:col-span-5">
+                <div className="lg:sticky lg:top-28">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.2em]" style={{ color: 'var(--muted)' }}>
+                    {pad(i + 1)} / {pad(PROJECTS.length)} — {project.tag}
+                  </p>
 
-        {/* View More / Placeholder */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={isInView ? { opacity: 1 } : {}}
-          transition={{ delay: 0.8 }}
-          className="text-center mt-12"
-        >
-          <motion.a
-            href={`https://github.com/TanyaVaish-17`}
+                  <h3 className="mt-6 break-words font-display text-[clamp(3rem,6.2vw,6.5rem)] leading-[0.92] tracking-tight">
+                    {project.title}
+                  </h3>
+
+                  <p className="mt-6 max-w-md text-base leading-relaxed md:text-lg" style={{ color: 'var(--muted)' }}>
+                    {project.description}
+                  </p>
+
+                  <ul className="mt-8 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-wider">
+                    {project.techStack.map((tech, j) => (
+                      <li key={tech}>
+                        {tech}
+                        {j < project.techStack.length - 1 && <span className="ml-3" style={{ color: 'var(--accent)' }}>/</span>}
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="mt-10 flex flex-wrap gap-3">
+                    {project.liveUrl && (
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-cursor="Visit"
+                        className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-medium transition-transform duration-300 hover:-translate-y-0.5"
+                        style={{ background: 'var(--accent)', color: 'var(--bgc)' }}
+                      >
+                        Live site <ArrowUpRight size={16} />
+                      </a>
+                    )}
+                    {project.githubUrl && (
+                      <a
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 rounded-full border border-current px-6 py-3 text-sm font-medium transition-transform duration-300 hover:-translate-y-0.5"
+                      >
+                        <Github size={16} /> Source
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-10 lg:col-span-7">
+                {project.images.map((src, j) => (
+                  <motion.figure
+                    key={src}
+                    initial={{ opacity: 0, y: 40 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-60px' }}
+                    transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <div className="overflow-hidden rounded-md border border-rule bg-white shadow-[10px_10px_0_0_var(--accent)]">
+                      <img src={src} alt={`${project.title} screenshot ${j + 1}`} loading="lazy" className="block w-full" />
+                    </div>
+                    <figcaption className="mt-4 font-mono text-[11px] uppercase tracking-[0.2em]" style={{ color: 'var(--muted)' }}>
+                      Fig. {pad(j + 1)} — {project.title}
+                    </figcaption>
+                  </motion.figure>
+                ))}
+              </div>
+            </article>
+          ))}
+          <div className="border-t border-rule" />
+        </div>
+
+        <div className="mt-10 flex justify-end">
+          <a
+            href={SOCIAL_LINKS.github}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl glass border border-border hover:border-[var(--accent-purple)]/50 text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-semibold transition-all duration-300 group cursor-pointer"
-            whileHover={{ scale: 1.03, y: -2 }}
-            whileTap={{ scale: 0.97 }}
+            className="link-underline inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.18em]"
           >
-            <Layers size={16} />
-            View All on GitHub
-            <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform duration-300" />
-          </motion.a>
-        </motion.div>
+            More on GitHub <ArrowUpRight size={14} />
+          </a>
+        </div>
       </div>
     </section>
   )

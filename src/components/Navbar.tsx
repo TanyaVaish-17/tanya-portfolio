@@ -1,192 +1,87 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X, Sun, Moon, Code2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import { NAV_ITEMS } from '@/lib/data'
-import { cn } from '@/lib/utils'
 
 export default function Navbar() {
-  const [isScrolled, setIsScrolled] = useState(false)
-  const [activeSection, setActiveSection] = useState('home')
-  const [mobileOpen, setMobileOpen] = useState(false)
-  const [isDark, setIsDark] = useState(true)
+  const [active, setActive] = useState('home')
+  const [open, setOpen] = useState(false)
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50)
-
-      const sections = NAV_ITEMS.map(item => item.href.replace('#', ''))
-      for (const section of sections.reverse()) {
-        const el = document.getElementById(section)
-        if (el) {
-          const rect = el.getBoundingClientRect()
-          if (rect.top <= 100) {
-            setActiveSection(section)
-            break
-          }
-        }
+    const ids = NAV_ITEMS.map(item => item.href.replace('#', ''))
+    const onScroll = () => {
+      let current = ids[0]
+      for (const id of ids) {
+        const el = document.getElementById(id)
+        if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.4) current = id
       }
+      setActive(current)
     }
-
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  const toggleTheme = useCallback(() => {
-    setIsDark(prev => {
-      const next = !prev
-      document.documentElement.classList.toggle('light', !next)
-      document.documentElement.classList.toggle('dark', next)
-      return next
-    })
-  }, [])
-
-  const handleNavClick = (href: string) => {
-    setMobileOpen(false)
-    const id = href.replace('#', '')
-    const el = document.getElementById(id)
-    if (el) el.scrollIntoView({ behavior: 'smooth' })
+  const go = (href: string) => {
+    setOpen(false)
+    document.getElementById(href.replace('#', ''))?.scrollIntoView({ behavior: 'smooth' })
   }
 
   return (
     <>
-      <motion.nav
-        initial={{ y: -80, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.6, ease: 'easeOut' }}
-        className={cn(
-          'fixed top-0 left-0 right-0 z-50 transition-all duration-500',
-          isScrolled
-            ? 'glass border-b border-border py-3'
-            : 'py-5 bg-transparent'
-        )}
-      >
-        <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
-          {/* Logo */}
-          <motion.a
-            href="#home"
-            onClick={() => handleNavClick('#home')}
-            className="flex items-center gap-2 group cursor-pointer"
-            whileHover={{ scale: 1.02 }}
-          >
-            <div className="relative w-9 h-9 rounded-lg bg-gradient-to-br from-purple-600 to-cyan-500 flex items-center justify-center glow-purple">
-              <Code2 size={18} className="text-white" />
-            </div>
-            <span className="font-display font-bold text-xl gradient-text">
-              Tanya.
-            </span>
-          </motion.a>
+      <header className="fixed inset-x-0 top-0 z-50 text-white mix-blend-difference">
+        <div className="flex items-center justify-between px-6 py-5 font-mono text-[11px] uppercase tracking-[0.18em] md:px-10">
+          <button onClick={() => go('#home')} className="font-medium">
+            Tanya Vaish
+          </button>
 
-          {/* Desktop Nav */}
-          <div className="hidden md:flex items-center gap-1">
-            {NAV_ITEMS.map((item) => {
-              const isActive = activeSection === item.href.replace('#', '')
+          <nav className="hidden items-center gap-6 lg:flex">
+            {NAV_ITEMS.map(item => {
+              const isActive = active === item.href.replace('#', '')
               return (
-                <motion.button
+                <button
                   key={item.href}
-                  onClick={() => handleNavClick(item.href)}
-                  className={cn(
-                    'relative px-4 py-2 text-sm font-medium rounded-lg transition-all duration-300 cursor-pointer font-body',
-                    isActive
-                      ? 'text-[var(--accent-cyan)]'
-                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                  )}
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
+                  onClick={() => go(item.href)}
+                  className={`link-underline transition-opacity duration-300 ${isActive ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}
                 >
-                  {isActive && (
-                    <motion.div
-                      layoutId="nav-indicator"
-                      className="absolute inset-0 rounded-lg bg-[var(--accent-cyan)]/10 border border-[var(--accent-cyan)]/20"
-                      transition={{ type: 'spring', bounce: 0.2, duration: 0.5 }}
-                    />
-                  )}
-                  <span className="relative z-10">{item.label}</span>
-                </motion.button>
+                  {isActive ? '● ' : ''}
+                  {item.label}
+                </button>
               )
             })}
-          </div>
+          </nav>
 
-          {/* Right Controls */}
-          <div className="flex items-center gap-3">
-            {/* Theme Toggle */}
-            <motion.button
-              onClick={toggleTheme}
-              className="p-2.5 rounded-lg glass border border-border text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent-purple)]/40 transition-all duration-300 cursor-pointer"
-              whileHover={{ scale: 1.05, rotate: 15 }}
-              whileTap={{ scale: 0.95 }}
-              aria-label="Toggle theme"
-            >
-              {isDark ? <Sun size={16} /> : <Moon size={16} />}
-            </motion.button>
-
-            {/* Hire Me Button */}
-            <motion.a
-              href="#contact"
-              onClick={() => handleNavClick('#contact')}
-              className="hidden md:flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-purple-600 to-cyan-600 text-white text-sm font-semibold btn-shimmer cursor-pointer hover:opacity-90 transition-opacity duration-300"
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.97 }}
-            >
-              <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse-slow" />
-              Hire Me
-            </motion.a>
-
-            {/* Mobile Menu Toggle */}
-            <motion.button
-              onClick={() => setMobileOpen(prev => !prev)}
-              className="md:hidden p-2.5 rounded-lg glass border border-border text-[var(--text-secondary)] cursor-pointer"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              aria-label="Toggle mobile menu"
-            >
-              {mobileOpen ? <X size={18} /> : <Menu size={18} />}
-            </motion.button>
+          <div className="flex items-center gap-5">
+            <button onClick={() => go('#contact')} className="link-underline hidden md:inline">
+              Say hello ↗
+            </button>
+            <button onClick={() => setOpen(prev => !prev)} className="lg:hidden" aria-label="Toggle menu">
+              {open ? 'Close' : 'Menu'}
+            </button>
           </div>
         </div>
-      </motion.nav>
+      </header>
 
-      {/* Mobile Menu */}
       <AnimatePresence>
-        {mobileOpen && (
+        {open && (
           <motion.div
-            initial={{ x: '100%', opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            exit={{ x: '100%', opacity: 0 }}
-            transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-            className="fixed inset-0 z-40 md:hidden pt-20"
+            initial={{ y: '-100%' }}
+            animate={{ y: 0 }}
+            exit={{ y: '-100%' }}
+            transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
+            className="fixed inset-0 z-40 flex flex-col justify-center bg-paper px-6"
           >
-            <div className="absolute inset-0 glass" onClick={() => setMobileOpen(false)} />
-            <div className="relative h-full flex flex-col items-center justify-center gap-4 px-6">
-              {NAV_ITEMS.map((item, i) => (
-                <motion.button
-                  key={item.href}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.07 }}
-                  onClick={() => handleNavClick(item.href)}
-                  className={cn(
-                    'w-full text-center px-6 py-4 rounded-xl text-lg font-semibold transition-all duration-200 font-display cursor-pointer',
-                    activeSection === item.href.replace('#', '')
-                      ? 'gradient-text glass border border-[var(--accent-purple)]/30'
-                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/5'
-                  )}
-                >
-                  {item.label}
-                </motion.button>
-              ))}
-              <motion.a
-                href="#contact"
-                onClick={() => handleNavClick('#contact')}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: NAV_ITEMS.length * 0.07 }}
-                className="mt-4 px-8 py-4 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-600 text-white font-semibold cursor-pointer"
+            {NAV_ITEMS.map((item, i) => (
+              <button
+                key={item.href}
+                onClick={() => go(item.href)}
+                className="flex items-baseline gap-4 border-b border-rule py-3 text-left"
               >
-                Hire Me
-              </motion.a>
-            </div>
+                <span className="font-mono text-xs text-muted">{String(i + 1).padStart(2, '0')}</span>
+                <span className="font-display text-5xl">{item.label}</span>
+              </button>
+            ))}
           </motion.div>
         )}
       </AnimatePresence>

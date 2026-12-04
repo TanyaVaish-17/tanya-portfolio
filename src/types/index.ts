@@ -8,6 +8,14 @@ export interface Project {
   liveUrl: string
   images: string[]
   category: 'frontend' | 'fullstack' | 'backend' | 'ai' | 'other'
+  tag: string
+  theme: ProjectTheme
+}
+
+export interface ProjectTheme {
+  bg: string
+  ink: string
+  accent: string
 }
 
 export interface Skill {
